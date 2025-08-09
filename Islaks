@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>لعبة كلكر متطورة</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo&display=swap');
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    margin: 0;
+    padding: 0;
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    direction: rtl;
+  }
+  #game-container {
+    background: #1f1f3f;
+    margin: 40px 0;
+    padding: 30px 40px;
+    border-radius: 20px;
+    width: 360px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.7);
+  }
+  h1 {
+    margin-bottom: 15px;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 1.5px;
+  }
+  #money {
+    font-size: 28px;
+    margin-bottom: 25px;
+    text-align: center;
+  }
+  #click-button {
+    background: #ffb347;
+    border: none;
+    border-radius: 12px;
+    padding: 18px 0;
+    width: 100%;
+    font-size: 22px;
+    font-weight: 700;
+    color: #3a1a00;
+    cursor: pointer;
+    box-shadow: 0 6px #cc8400;
+    transition: all 0.2s ease;
+    user-select: none;
+  }
+  #click-button:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px #cc8400;
+  }
+  #stats {
+    margin-top: 20px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 18px;
+  }
+  #shop {
+    margin-top: 35px;
+  }
+  #shop h2 {
+    margin-bottom: 20px;
+    border-bottom: 2px solid #ffb347;
+    padding-bottom: 8px;
+    font-weight: 700;
+  }
+  .shop-item {
+    background: #3b3b6b;
+    border-radius: 12px;
+    padding: 15px 20px;
+    margin-bottom: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: inset 0 0 8px rgba(255,179,71,0.3);
+  }
+  .shop-item strong {
+    font-size: 18px;
+  }
+  .shop-item button {
+    background: #ffb347;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-weight: 700;
+    cursor: pointer;
+    color: #3a1a00;
+    box-shadow: 0 4px #cc8400;
+    transition: background 0.3s ease;
+  }
+  .shop-item button:hover:not(:disabled) {
+    background: #ffcb71;
+  }
+  .shop-item button:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px #cc8400;
+  }
+  .shop-item button:disabled {
+    background: #999;
+    cursor: not-allowed;
+    box-shadow: none;
+    color: #666;
+  }
+  .price {
+    margin-right: 10px;
+    font-weight: 600;
+  }
+  #footer {
+    margin-top: 30px;
+    font-size: 12px;
+    text-align: center;
+    opacity: 0.5;
+  }
+</style>
+</head>
+<body>
+
+<div id="game-container">
+  <h1>لعبة الكلكر المتطورة</h1>
+  <div id="money">المال: 0</div>
+  <button id="click-button">اضغط لكسب المال 💰</button>
+  <div id="stats">
+    <div>قوة الضغط: <span id="clickPower">1</span></div>
+    <div>الربح التلقائي: <span id="autoClickPower">0</span>/ثانية</div>
+  </div>
+
+  <div id="shop">
+    <h2>المتجر</h2>
+    <div class="shop-item">
+      <strong>زيادة الربح لكل ضغطة (+1)</strong>
+      <div>
+        <span class="price" id="clickPowerPrice">10</span>
+        <button id="buyClickPower">اشتري</button>
+      </div>
+    </div>
+    <div class="shop-item">
+      <strong>زيادة الربح التلقائي (+1/ثانية)</strong>
+      <div>
+        <span class="price" id="autoClickPrice">50</span>
+        <button id="buyAutoClick">اشتري</button>
+      </div>
+    </div>
+  </div>
+  <div id="footer">تم التطوير بواسطة مساعدك ChatGPT</div>
+</div>
+
+<script>
+  // القيم الابتدائية
+  let money = 0;
+  let clickPower = 1;
+  let autoClickPower = 0;
+
+  // أسعار البدء
+  let clickPowerPrice = 10;
+  let autoClickPrice = 50;
+
+  // عناصر الواجهة
+  const moneyEl = document.getElementById('money');
+  const clickButton = document.getElementById('click-button');
+  const clickPowerEl = document.getElementById('clickPower');
+  const autoClickPowerEl = document.getElementById('autoClickPower');
+  const buyClickPowerBtn = document.getElementById('buyClickPower');
+  const buyAutoClickBtn = document.getElementById('buyAutoClick');
+  const clickPowerPriceEl = document.getElementById('clickPowerPrice');
+  const autoClickPriceEl = document.getElementById('autoClickPrice');
+
+  // تحديث عرض المال والاحصائيات
+  function updateUI() {
+    moneyEl.textContent = `المال: ${money}`;
+    clickPowerEl.textContent = clickPower;
+    autoClickPowerEl.textContent = autoClickPower;
+
+    clickPowerPriceEl.textContent = clickPowerPrice;
+    autoClickPriceEl.textContent = autoClickPrice;
+
+    // تعطيل أزرار الشراء لو المال قليل
+    buyClickPowerBtn.disabled = money < clickPowerPrice;
+    buyAutoClickBtn.disabled = money < autoClickPrice;
+  }
+
+  // عند الضغط على الزر الرئيسي
+  clickButton.addEventListener('click', () => {
+    money += clickPower;
+    updateUI();
+  });
+
+  // شراء زيادة قوة الضغط
+  buyClickPowerBtn.addEventListener('click', () => {
+    if (money >= clickPowerPrice) {
+      money -= clickPowerPrice;
+      clickPower++;
+      clickPowerPrice = Math.floor(clickPowerPrice * 1.7);
+      updateUI();
+      saveGame();
+    }
+  });
+
+  // شراء الربح التلقائي
+  buyAutoClickBtn.addEventListener('click', () => {
+    if (money >= autoClickPrice) {
+      money -= autoClickPrice;
+      autoClickPower++;
+      autoClickPrice = Math.floor(autoClickPrice * 2);
+      updateUI();
+      saveGame();
+    }
+  });
+
+  // الربح التلقائي كل ثانية
+  setInterval(() => {
+    if (autoClickPower > 0) {
+      money += autoClickPower;
+      updateUI();
+      saveGame();
+    }
+  }, 1000);
+
+  // حفظ واستعادة التقدم
+  function saveGame() {
+    const gameData = {
+      money,
+      clickPower,
+      autoClickPower,
+      clickPowerPrice,
+      autoClickPrice
+    };
+    localStorage.setItem('clickerGameData', JSON.stringify(gameData));
+  }
+
+  function loadGame() {
+    const saved = localStorage.getItem('clickerGameData');
+    if (saved) {
+      const data = JSON.parse(saved);
+      money = data.money;
+      clickPower = data.clickPower;
+      autoClickPower = data.autoClickPower;
+      clickPowerPrice = data.clickPowerPrice;
+      autoClickPrice = data.autoClickPrice;
+    }
+  }
+
+  // تحميل اللعبة عند البداية
+  loadGame();
+  updateUI();
+</script>
+
+</body>
+</html>
